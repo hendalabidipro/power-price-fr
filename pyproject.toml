@@ -8,7 +8,11 @@ authors = [
 ]
 requires-python = ">=3.13"
 dependencies = [
+    "entsoe-py>=1.0.0",
     "pandas>=3.1.2",
+    "path>=17.1.1",
+    "pathlib>=1.0.1",
+    "python-dotenv>=1.2.4",
     "requests>=2.34.2",
 ]
 
