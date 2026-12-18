@@ -30,6 +30,7 @@ def main() -> None:
     Path("data").mkdir(exist_ok=True)
     prices = pd.concat(frames).drop_duplicates("ts_utc").sort_values("ts_utc")
     prices.to_csv("data/prices_raw.csv", index=False)
+
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO,format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
     main()
