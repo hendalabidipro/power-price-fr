@@ -58,14 +58,14 @@ def download(query, filename: str) -> None:
 
 def main() -> None:
     load_dotenv()
-    client = EntsoePandasClient(api_key=os.environ["ENTSOE_API_KEY"])
-    DATA_DIR.mkdir(exist_ok=True)
-
+    client = EntsoePandasClient(
+        api_key=os.environ["ENTSOE_API_KEY"], timeout=120, retry_count=5
+    )
     download(
         lambda start, end: to_utc_frame(
             client.query_day_ahead_prices(COUNTRY, start=start, end=end), "price"
         ),
-        "prices_raw.csv",
+        "raw_prices.csv",
     )
     download(
         lambda start, end: to_utc_frame(
