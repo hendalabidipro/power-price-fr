@@ -1,0 +1,41 @@
+artifact_path: /Users/hlabidi/Projects/power-price-fr/mlruns/1/models/m-48bbc0b095014eef889b4c9b713de6bc/artifacts
+flavors:
+  lightgbm:
+    code: null
+    data: model.skops
+    lgb_version: 4.7.0
+    model_class: lightgbm.sklearn.LGBMRegressor
+    serialization_format: skops
+    skops_trusted_types:
+    - lightgbm.sklearn.LGBMClassifier
+    - lightgbm.basic.Booster
+    - collections.OrderedDict
+    - lightgbm.sklearn.LGBMRegressor
+  python_function:
+    data: model.skops
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.lightgbm
+    python_version: 3.13.18
+is_signature_from_type_hint: false
+mlflow_version: 3.18.2
+model_id: m-48bbc0b095014eef889b4c9b713de6bc
+model_size_bytes: 1433767
+model_uuid: m-48bbc0b095014eef889b4c9b713de6bc
+prompts: null
+run_id: 8033ccf712824f8baf71658720d3c93a
+signature:
+  inputs: '[{"type": "double", "name": "load_forecast", "required": true}, {"type":
+    "double", "name": "solar_forecast", "required": true}, {"type": "double", "name":
+    "wind_forecast", "required": true}, {"type": "double", "name": "residual_load",
+    "required": true}, {"type": "long", "name": "hour", "required": true}, {"type":
+    "long", "name": "weekday", "required": true}, {"type": "long", "name": "month",
+    "required": true}, {"type": "double", "name": "price_lag_1d", "required": true},
+    {"type": "double", "name": "price_lag_7d", "required": true}, {"type": "double",
+    "name": "nuclear_lag_2d", "required": true}, {"type": "double", "name": "net_imports_lag_2d",
+    "required": true}]'
+  outputs: '[{"type": "tensor", "tensor-spec": {"dtype": "float64", "shape": [-1]}}]'
+  params: null
+type_hint_from_example: false
+utc_time_created: '2026-12-20 18:12:28.106278'
