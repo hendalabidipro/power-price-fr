@@ -14,7 +14,7 @@ def data_dir(tmp_path, monkeypatch):
     hours = pd.date_range("2025-03-01", "2025-04-15", freq="h", tz="Europe/Paris", inclusive="left")
     index = hours.tz_convert("UTC")
     n = len(index)
-    write_csv(tmp_path / "prices_raw.csv", index, {"price": np.arange(n, dtype=float)})
+    write_csv(tmp_path / "raw_prices.csv", index, {"price": np.arange(n, dtype=float)})
     write_csv(tmp_path / "load_forecast_raw.csv", index, {"Forecasted Load": np.full(n, 60000.0)})
     write_csv(
         tmp_path / "wind_solar_forecast_raw.csv",
