@@ -8,10 +8,10 @@ import psycopg
 logger = logging.getLogger(__name__)
 
 DATA_DIR = Path("data")
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://power:power@localhost:5432/power")
+DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://power:power@localhost:5433/power")
 
 SOURCES = {
-    "prices": ("prices_raw.csv", "EUR/MWh"),
+    "prices": ("raw_prices.csv", "EUR/MWh"),
     "load_forecast": ("load_forecast_raw.csv", "MW"),
     "wind_solar_forecast": ("wind_solar_forecast_raw.csv", "MW"),
     "load_actual": ("load_actual_raw.csv", "MW"),
