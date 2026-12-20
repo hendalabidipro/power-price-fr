@@ -1,8 +1,10 @@
 import logging
 import os
+import time
 from pathlib import Path
 
 import pandas as pd
+import requests
 from dotenv import load_dotenv
 from entsoe import EntsoePandasClient
 from entsoe.exceptions import NoMatchingDataError
@@ -14,6 +16,8 @@ NEIGHBOURS = ["BE", "CH", "DE_LU", "ES", "GB", "IT_NORD"]
 FIRST_DAY = pd.Timestamp("2024-01-01", tz="Europe/Paris")
 LAST_DAY = pd.Timestamp("2026-12-17", tz="Europe/Paris")
 DATA_DIR = Path("data")
+PARTS_DIR = DATA_DIR / "parts"
+MAX_ATTEMPTS = 5
 
 
 def to_utc_frame(data: pd.Series | pd.DataFrame, name: str | None = None) -> pd.DataFrame:
@@ -37,19 +41,38 @@ def query_flows(client: EntsoePandasClient, start, end) -> pd.DataFrame:
     return to_utc_frame(pd.DataFrame(flows))
 
 
+def query_with_retry(query, start, end) -> pd.DataFrame:
+    for attempt in range(1, MAX_ATTEMPTS + 1):
+        try:
+            return query(start, end)
+        except requests.Timeout:
+            if attempt == MAX_ATTEMPTS:
+                raise
+            logger.warning("timeout for %s, attempt %d/%d", start.date(), attempt, MAX_ATTEMPTS)
+            time.sleep(30)
+
+
 def download(query, filename: str) -> None:
     path = DATA_DIR / filename
     if path.exists():
         logger.info("%s already downloaded, skipping", path)
         return
 
+    parts_dir = PARTS_DIR / path.stem
+    parts_dir.mkdir(parents=True, exist_ok=True)
     month_starts = pd.date_range(FIRST_DAY, LAST_DAY, freq="MS")
-    frames = []
     for start in month_starts:
+        part = parts_dir / f"{start:%Y-%m}.csv"
+        if part.exists():
+            continue
         end = min(start + pd.offsets.MonthBegin(1), LAST_DAY)
-        frames.append(query(start, end))
-    logger.info("%s: %d months downloaded", filename, len(frames))
+        query_with_retry(query, start, end).to_csv(part)
+        logger.info("%s: saved %s", filename, part.name)
 
+    frames = [
+        pd.read_csv(parts_dir / f"{start:%Y-%m}.csv", index_col="ts_utc")
+        for start in month_starts
+    ]
     data = pd.concat(frames)
     data = data[~data.index.duplicated()].sort_index()
     data.to_csv(path)

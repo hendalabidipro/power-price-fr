@@ -20,7 +20,6 @@ def build_features() -> pd.DataFrame:
     load = load_hourly("load_forecast_raw.csv")
     renewables = load_hourly("wind_solar_forecast_raw.csv")
     generation = load_hourly("generation_raw.csv")
-    flows = load_hourly("crossborder_flows_raw.csv")
 
     df = pd.DataFrame(index=prices.index)
     df["price"] = prices["price"]
@@ -39,10 +38,15 @@ def build_features() -> pd.DataFrame:
     df["price_lag_1d"] = df["price"].shift(24)
     df["price_lag_7d"] = df["price"].shift(24 * 7)
 
-    imports = flows[[c for c in flows.columns if c.endswith("_to_FR")]].sum(axis=1)
-    exports = flows[[c for c in flows.columns if c.startswith("FR_to_")]].sum(axis=1)
     df["nuclear_lag_2d"] = generation["Nuclear"].shift(48)
-    df["net_imports_lag_2d"] = (imports - exports).shift(48)
+
+    if (DATA_DIR / "crossborder_flows_raw.csv").exists():
+        flows = load_hourly("crossborder_flows_raw.csv")
+        imports = flows[[c for c in flows.columns if c.endswith("_to_FR")]].sum(axis=1)
+        exports = flows[[c for c in flows.columns if c.startswith("FR_to_")]].sum(axis=1)
+        df["net_imports_lag_2d"] = (imports - exports).shift(48)
+    else:
+        logger.warning("no cross-border flows file, building features without them")
 
     return df.dropna()
 
