@@ -1,7 +1,14 @@
+from pathlib import Path
+
+import pytest
 from fastapi.testclient import TestClient
 
 from power_price_fr.api import app
 
+pytestmark = pytest.mark.skipif(
+    not (Path("mlflow.db").exists() and Path("data/features.csv").exists()),
+    reason="needs a trained model and data/features.csv",
+)
 
 def test_health():
     with TestClient(app) as client:
